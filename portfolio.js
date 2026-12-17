@@ -51,6 +51,7 @@ const cases = [
   },
   {
     id:'storage',filter:'industry',title:'储能电站运维智能体',
+    logo:'./assets/xiqing-energy.png',
     role:'项目组组长',date:'2026.06 — 2026.08',type:'西清能源 · 碳中和实践',
     summary:'用约 203 秒读取并标注单仓一天的 134.35 万行数据。',
     cover:`<div class="cover-brand"><span class="battery"></span>储能运维智能体</div><div class="trace"><img src="./assets/sensor.jpeg" alt=""></div>`,
@@ -88,7 +89,7 @@ const cases = [
 ];
 const grid = $('#projects');
 grid.innerHTML = cases.map(c => `<a class="project" href="#${c.id}" data-category="${c.filter}">
-  <div class="cover ${c.id}" aria-hidden="true">${c.cover}</div>
+  <div class="cover ${c.id}" aria-hidden="true">${c.cover}${c.logo?`<img class="cover-logo" src="${c.logo}" alt="">`:''}</div>
   <div class="caption"><h3>${c.title}</h3>${icon('arrow')}</div>
   <p>${c.summary}</p><div class="meta">${c.role} <span>/</span> ${c.date}</div></a>`).join('');
 document.querySelectorAll('.filters button').forEach(btn=>btn.onclick=()=>{
@@ -216,8 +217,12 @@ function display(c){
   if(!modal.open) source=document.activeElement;
   const n=cases.indexOf(c), next=cases[(n+1)%cases.length];
   $('.case-bar span').textContent='项目 0'+(n+1)+'  /  05';
-  article.innerHTML=`<h2 id="case-title">${c.title}</h2>
-    <div class="meta">${c.type} · ${c.role} <span>/</span> ${c.date}</div>
+  article.innerHTML=`<div class="case-heading">
+      <div><h2 id="case-title">${c.title}</h2>
+        <div class="meta">${c.type} · ${c.role} <span>/</span> <time>${c.date}</time></div>
+      </div>
+      ${c.logo?`<img class="case-logo" src="${c.logo}" alt="西清能源 · SYLTSING ENERGY TECH">`:''}
+    </div>
     <p class="lead">${c.intro}</p>
     ${c.stats?`<div class="stats">${c.stats.map(([v,k])=>`<div><strong>${v}</strong>${k}</div>`).join('')}</div>`:''}
     ${c.showcase?'<div class="showcase"></div>':''}
