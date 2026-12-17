@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+
+<meta name="description" content="分步动画演示：需求域 D、真实需求域 R、PRD 域 P_k 与意识点 x_i 的对齐过程，以及项目大脑要解决的两个最优化问题">
+<title>意识点映射 · 意图对齐演示 | Moyag CompanyOS</title>
+<style>
+.deck{--k-blue:#3b82f6;--k-red:#ef4444;--k-green:#059669;--k-green-fill:rgba(5,150,105,.15);--k-violet:#8b5cf6;--k-amber:#f59e0b;--k-ok:#047857}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--background,#fff);color:var(--foreground,#18181b);
+  font-family:var(--font-sans,system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif);
+  -webkit-text-size-adjust:100%}
+.deck{max-width:980px;margin:0 auto;padding:16px 16px 20px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.acts button{font:inherit;font-size:13px;line-height:1;padding:7px 12px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--border,#e4e4e7);background:var(--background,#fff);color:var(--muted-foreground,#71717a)}
+.acts button:hover{background:var(--accent,#f4f4f5);color:var(--accent-foreground,#18181b)}
+.acts button[aria-current="true"]{background:var(--primary,#18181b);color:var(--primary-foreground,#fafafa);border-color:var(--primary,#18181b)}
+.bar{height:3px;background:var(--muted,#f4f4f5);border-radius:2px;overflow:hidden;margin:0 0 14px}
+.bar span{display:block;height:100%;width:0;background:var(--primary,#18181b);transition:width .4s ease}
+.head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 10px;min-height:32px}
+.kicker{font-size:13px;color:var(--muted-foreground,#71717a);white-space:nowrap}
+h1{font-size:22px;line-height:1.35;margin:0;font-weight:650}
+.stage{position:relative;border:1px solid var(--border,#e4e4e7);border-radius:var(--radius,12px);
+  background:var(--card,#fff);overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.stage svg{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--muted-foreground,#71717a);margin:10px 2px 0;min-height:20px}
+.legend.off{visibility:hidden}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend svg{width:24px;height:16px;flex:none}
+.caption{font-size:15.5px;line-height:1.8;margin:12px 2px 0;min-height:7.4em}
+.caption.swap{animation:fadeup .35s ease}
+@keyframes fadeup{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.nav{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.nav button{font:inherit;font-size:14px;padding:8px 14px;border-radius:8px;cursor:pointer;
+  border:1px solid var(--border,#e4e4e7);background:var(--secondary,#f4f4f5);color:var(--secondary-foreground,#18181b)}
+.nav button:hover:not(:disabled){background:var(--accent,#e4e4e7);color:var(--accent-foreground,#18181b)}
+.nav button.primary{background:var(--primary,#18181b);color:var(--primary-foreground,#fafafa);border-color:var(--primary,#18181b)}
+.nav button.primary:hover:not(:disabled){background:var(--accent,#27272a);color:var(--accent-foreground,#fafafa)}
+.nav button:disabled{opacity:.4;cursor:default}
+.count{font-size:13px;color:var(--muted-foreground,#71717a);font-variant-numeric:tabular-nums;margin:0 4px}
+.spacer{flex:1}
+.hint{font-size:12px;color:var(--muted-foreground,#71717a)}
+svg text{font-family:inherit}
+.k-box{fill:var(--muted,#f4f4f5);stroke:var(--foreground,#18181b);stroke-width:1.6}
+.k-need{fill:none;stroke:var(--k-violet);stroke-width:2.6;stroke-dasharray:8 6}
+.k-prd{fill:var(--k-green-fill);stroke:var(--k-green);stroke-width:2.6}
+.k-ghost{fill:none;stroke:var(--k-green);stroke-width:2;stroke-dasharray:6 6;opacity:.7}
+.k-lbl{font-size:19px;fill:var(--foreground,#18181b);paint-order:stroke;stroke:var(--muted,#f4f4f5);stroke-width:6px;stroke-linejoin:round}
+.k-lbl.b{font-weight:650}
+.k-lbl.g{fill:var(--k-green)}
+.k-lbl.v{fill:var(--k-violet)}
+.k-lbl.m{fill:var(--muted-foreground,#71717a)}
+.pt .core{fill:var(--k-blue);transition:fill .35s ease}
+.pt .halo{fill:none;stroke:var(--k-red);stroke-width:2.2;opacity:0;transition:opacity .35s ease}
+.pt.out .core{fill:var(--k-red)}
+.pt.out .halo{opacity:1}
+.instant .pt .core,.instant .pt .halo{transition:none}
+.k-trail{stroke:var(--muted-foreground,#71717a);stroke-width:1.7;fill:none;opacity:.75}
+.k-move{stroke:var(--k-green);stroke-width:2.4;fill:none}
+.k-a1{stroke:var(--k-blue);stroke-width:2.2;fill:none}
+.k-a2{stroke:var(--k-green);stroke-width:2.6;fill:none}
+.mk-muted{fill:var(--muted-foreground,#71717a)}
+.mk-green{fill:var(--k-green)}
+.mk-blue{fill:var(--k-blue)}
+.mk-fg{fill:var(--foreground,#18181b)}
+.c-arc{stroke:var(--muted-foreground,#71717a);stroke-width:2.2;fill:none}
+.badge-t{font-size:17px;font-weight:700;fill:#fff}
+.badge-w{font-size:18px;font-weight:700;fill:#fff}
+.badge-d{font-size:18px;font-weight:700;fill:#111}
+.c-t{fill:var(--foreground,#18181b)}
+.c-m{fill:var(--muted-foreground,#71717a)}
+.c-node{fill:var(--muted,#f4f4f5);stroke:var(--foreground,#18181b);stroke-width:1.6}
+.c-dash{stroke:var(--muted-foreground,#71717a);stroke-width:2;stroke-dasharray:6 5;fill:none}
+
+.deck{width:100%;max-width:980px}
+.mth,.formula,.hud b,.pt text,.c-mth{font-family:"Cambria Math","STIX Two Math","Latin Modern Math","Times New Roman","Songti SC","SimSun",serif}
+.hud{display:flex;flex-wrap:wrap;gap:6px 8px;margin:10px 2px 0;min-height:30px}
+.hud.off{visibility:hidden}
+.hud>span{font-size:13px;line-height:1;padding:7px 10px;border-radius:6px;border:1px solid var(--border,#e4e4e7);
+  background:var(--muted,#f4f4f5);color:var(--muted-foreground,#52525b);white-space:nowrap;font-variant-numeric:tabular-nums}
+.hud b{font-weight:600;font-size:15px;color:var(--foreground,#18181b)}
+.hud i{font-style:italic}
+.formula{margin:10px 2px 0;padding:8px 14px;border-left:3px solid var(--k-blue);background:var(--muted,#f4f4f5);
+  border-radius:0 8px 8px 0;font-size:16.5px;line-height:1.7;min-height:calc(5.1em + 16px);color:var(--foreground,#18181b)}
+.formula.off{visibility:hidden}
+.formula i{font-style:italic}
+.formula sub{font-size:.72em}
+.k-grid{stroke:var(--border,#e4e4e7);stroke-width:1;opacity:.8}
+.k-dist{stroke:var(--k-red);stroke-width:1.5;stroke-dasharray:3 4;fill:none;opacity:.85}
+.k-cover{fill:var(--k-violet)}
+.pt text{font-size:16px;font-style:italic;fill:var(--muted-foreground,#71717a);paint-order:stroke;stroke:var(--muted,#f4f4f5);stroke-width:3px}
+.k-vec{stroke:var(--k-amber);stroke-width:2.2;fill:none}
+.k-res{stroke:var(--foreground,#18181b);stroke-width:3.2;fill:none}
+.mk-amber{fill:var(--k-amber)}
+.c-axis{stroke:var(--foreground,#18181b);stroke-width:1.8;fill:none}
+.c-cur{stroke:var(--k-blue);stroke-width:3;fill:none;stroke-linejoin:round}
+.c-cur.dim{stroke:var(--muted-foreground,#71717a);opacity:.55}
+.c-cur.g{stroke:var(--k-green);stroke-width:3.4}
+.c-mth{font-style:italic}
+
+html.fit{scrollbar-width:none}
+html.fit::-webkit-scrollbar{display:none}
+.deck{padding-bottom:14px}
+.nav{margin-top:10px}
+.legend,.hud,.caption,.formula{min-height:0}
+.legend.off,.hud.off,.formula.off{display:none}
+.caption{margin-top:10px}
+@media (max-width:600px){h1{font-size:19px}.caption{font-size:15px}.hint{display:none}}
+@media (prefers-reduced-motion:reduce){.caption.swap{animation:none}.bar span{transition:none}}
+@media(max-width:520px){
+ .deck{padding:10px 6px 12px}.acts{gap:4px}.acts button{font-size:12px;padding:7px 9px}
+ #prev,#next,#replay{padding:8px;font-size:13px}
+}
+</style>
+</head>
+<body>
+<div class="deck">
+  <nav class="acts" id="acts" aria-label="章节"></nav>
+  <div class="bar"><span id="bar"></span></div>
+  <div class="head"><span class="kicker" id="kicker"></span><h1 id="title"></h1></div>
+
+  <div class="stage" id="stage" title="点击进入下一步">
+    <svg id="svg" viewBox="0 0 960 540" role="img" aria-label="">
+      <defs>
+        <marker id="mk-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mk-muted"/></marker>
+        <marker id="mk-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mk-green"/></marker>
+        <marker id="mk-fg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mk-fg"/></marker>
+        <marker id="mk-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mk-amber"/></marker>
+        <clipPath id="clip-prd"><ellipse id="clip-ell" cx="390" cy="230" rx="120" ry="90"/></clipPath>
+        <marker id="mk-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mk-blue"/></marker>
+      </defs>
+      <g id="g-main">
+        <rect id="box" class="k-box" x="150" y="60" width="660" height="420" rx="6"/>
+        <g id="g-grid"></g>
+        <text id="box-lbl" class="k-lbl b" x="168" y="90">需求域 <tspan class="c-mth">D</tspan></text>
+        <circle id="cover" class="k-cover" cx="560" cy="280" r="70" clip-path="url(#clip-prd)" style="opacity:0"/>
+        <circle id="need" class="k-need" cx="560" cy="280" r="70"/>
+        <text id="need-lbl" class="k-lbl v b" x="638" y="287">真实需求域 <tspan class="c-mth">R</tspan></text>
+        <ellipse id="prd" class="k-prd" cx="390" cy="230" rx="120" ry="90"/>
+        <text id="prd-lbl" class="k-lbl g b" x="390" y="128" text-anchor="middle">PRD v1</text>
+        <g id="g-below"></g>
+        <g id="g-dist"></g>
+        <g id="g-trails"></g>
+        <g id="g-pts"></g>
+        <g id="g-later"></g>
+      </g>
+      <g id="g-card"></g>
+    </svg>
+  </div>
+
+  <div class="nav">
+    <button id="prev" type="button">← 上一步</button>
+    <button id="next" type="button" class="primary">下一步 →</button>
+    <span class="count" id="count"></span>
+    <button id="replay" type="button">重播本步</button>
+    <span class="spacer"></span>
+    <span class="hint">点击画面前进 · 键盘 ← → 切换</span>
+  </div>
+
+  <div class="below" id="below">
+
+  <div class="legend off" id="legend">
+    <span><svg viewBox="0 0 24 16"><rect class="k-box" x="2" y="2" width="20" height="12" rx="2"/></svg>需求域</span>
+    <span><svg viewBox="0 0 24 16"><circle cx="12" cy="8" r="6" style="fill:none;stroke:var(--k-violet);stroke-width:1.8;stroke-dasharray:3 2.4"/></svg>真实需求域（看不见）</span>
+    <span><svg viewBox="0 0 24 16"><ellipse class="k-prd" cx="12" cy="8" rx="10" ry="6" style="stroke-width:1.6"/></svg>PRD 域</span>
+    <span><svg viewBox="0 0 24 16"><circle cx="12" cy="8" r="4.5" style="fill:var(--k-blue)"/></svg>意识点（成员讨论和执行的映射）</span>
+    <span><svg viewBox="0 0 24 16"><circle cx="12" cy="8" r="6.6" style="fill:none;stroke:var(--k-red);stroke-width:1.3"/><circle cx="12" cy="8" r="4.2" style="fill:var(--k-red)"/></svg>落在 PRD 域外</span>
+  </div>
+
+  <div class="hud off" id="hud">
+    <span>PRD 版本 <b><i>k</i> = <span id="h-k">—</span></b></span>
+    <span>覆盖率 <b><i>ρ</i> = <span id="h-rho">—</span></b></span>
+    <span>意识点 <b><i>n</i> = <span id="h-n">—</span></b></span>
+    <span>域外 <b><i>m</i> = <span id="h-m">—</span></b></span>
+    <span>平均距离 <b><i>d̄</i> = <span id="h-d">—</span></b></span>
+    <span>方向一致度 <b><i>r</i> = <span id="h-r">—</span></b></span>
+  </div>
+
+  <div class="caption" id="caption" aria-live="polite"></div>
+  <div class="formula off" id="formula"></div>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var DUR = 1100;
+  var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  // ---------- 场景数据（坐标单位是画布的 960×540） ----------
+  var V1 = {cx: 390, cy: 230, rx: 120, ry: 90, v: 'v1'};
+  var V2 = {cx: 490, cy: 262, rx: 125, ry: 95, v: 'v2'};
+  var V3 = {cx: 556, cy: 281, rx: 104, ry: 92, v: 'v3'};
+  var P0 = [[115,150],[330,95],[560,140],[190,300],[290,505],[470,400],[720,190],[420,250]];
+  var P1 = [[320,195],[380,170],[450,185],[300,245],[355,280],[430,285],[480,235],[395,230]];
+  var P2 = [[520,215],[545,260],[450,185],[500,300],[560,305],[430,285],[480,235],[395,230]];
+  var P3 = [[520,215],[545,260],[590,230],[500,300],[560,305],[600,320],[480,235],[520,340]];
+  function modify(base, changes) { return base.map(function (p, i) { return changes[i] || p; }); }
+  var DRIFT = modify(P2, {7: [330,190], 4: [640,372]});
+  var SAME = modify(P2, {2: [372,170], 7: [318,236], 5: [345,300]});
+
+  var ACTS = ['问题', '迭代循环', '四个概念', '三轮迭代', '项目大脑', '价值与验证'];
+
+  var STEPS = [
+    {act: 0, t: '意图对齐', card: 'cover',
+     c: 'Agent 已经能承担大量开发执行，项目的交付速度却没有相应提高。下面用一张图说明原因：意识点、PRD 和客户的真实需求之间怎样对齐，以及项目大脑在其中做什么。'},
+    {act: 0, t: '执行变快了，交付没有', m: '距离一：<i>d</i>(执行, PRD)　　距离二：<i>d</i>(PRD, 真实需求)。两段距离都降到 0，交付才算完成', card: 'problem',
+     c: '执行交给 Agent 之后，单项任务完成得更快，但从需求到交付的周期没有相应缩短。时间主要耗在两段距离上：<b>执行与 PRD 之间</b>，表现为成员之间理解不一致；<b>PRD 与客户真实需求之间</b>，表现为需求反复修改和返工。'},
+    {act: 1, t: '执行、PRD、真实需求构成循环', m: 'PRD<sub><i>k</i></sub> → 执行<sub><i>k</i></sub> → 客户反馈<sub><i>k</i></sub> → PRD<sub><i>k</i>+1</sub>，<i>k</i> = 1, 2, …', card: 'cycle',
+     c: '这两段距离无法一次消除。PRD 指导执行；执行的阶段成果交给客户检验，检验结果反映出真实需求；客户的反馈再用来修订 PRD。三者构成一个循环，<b>每转一圈，两段距离都缩小一些</b>。'},
+    {act: 1, t: 'PRD 是动态的', m: '版本序列 <i>P</i><sub>1</sub>, <i>P</i><sub>2</sub>, …, <i>P<sub>K</sub></i>，执行始终对照当前的 <i>P<sub>k</sub></i>', card: 'versions',
+     c: 'PRD 不是一次写定的文档。每转一圈，客户反馈都可能带来修订，PRD 随之产生新版本：v1、v2、v3……执行始终以<b>当前版本</b>为准。'},
+    {act: 1, t: '整个过程可以按版本回退', m: '每一轮保存一份记录 (<i>P<sub>k</sub></i>, 执行<sub><i>k</i></sub>)。回退就是取回某个 <i>k</i> 的记录，从它继续', card: 'rollback',
+     c: '每一版 PRD 和对应的执行成果都按版本记录。如果某次修订被后来的反馈证明有误，整个过程可以<b>回退到之前的版本</b>，从那里继续迭代，不必推倒重来。'},
+    {act: 2, t: '需求域', m: '需求域 <i>D</i>：售前确定的范围。图中每个位置代表对“这个项目要做成什么”的一种理解', need: false,
+     c: '售前与客户几轮沟通之后，能确定的是一个范围：<b>需求域</b>。交付条件在这个范围内确认，之后需求只会小幅变化。'},
+    {act: 2, t: '真实需求域', m: '真实需求域 <i>R</i> ⊂ <i>D</i>。<i>R</i> 不能直接观测，只能通过客户反馈间接得知',
+     c: '客户真正需要的东西在需求域之内，范围小得多，这就是<b>真实需求域</b>。它看不见：团队看不见，客户自己也说不清，通常要看到阶段成果，才能指出哪里不对、应该怎样。'},
+    {act: 2, t: 'PRD 域', m: 'PRD 域 <i>P<sub>k</sub></i> ⊆ <i>D</i>，<i>k</i> 是版本号。覆盖率 <i>ρ<sub>k</sub></i> = |<i>R</i> ∩ <i>P<sub>k</sub></i>| / |<i>R</i>|，即图中紫色阴影占 <i>R</i> 的比例。交付要求 <i>ρ</i> = 1，也就是 <i>R</i> ⊆ <i>P<sub>K</sub></i>', prd: V1,
+     c: '团队讨论后写出 PRD，它是对客户需求的一次提炼。PRD 映射到图上，是需求域中的一个子集，称为 <b>PRD 域</b>。PRD 域可能包住了真实需求域，也可能只覆盖了其中一部分。'},
+    {act: 2, t: '意识点', m: '意识点 <i>x<sub>i</sub></i>(<i>t</i>)，<i>i</i> = 1, …, <i>n</i>。到 PRD 域的距离 <i>d<sub>i</sub></i>(<i>t</i>) = dist(<i>x<sub>i</sub></i>(<i>t</i>), <i>P<sub>k</sub></i>)，在域内时为 0，即图中红色虚线的长度', prd: V1, pts: P0,
+     c: '每个点是一个<b>意识点</b>，即一个成员的讨论和执行在图上的映射。一个成员负责整个项目时，点也可以代表该成员对项目不同部分的理解。刚拿到 PRD 时，各人对它的理解不同，多数意识点落在 PRD 域之外（红色）。'},
+    {act: 3, t: '第 1 轮 · 执行', m: '执行使所有 <i>d<sub>i</sub></i>(<i>t</i>) → 0。本轮用时 <i>T</i><sub>1</sub> = min { <i>t</i> : <i>x<sub>i</sub></i>(<i>t</i>) ∈ <i>P</i><sub>1</sub> 对所有 <i>i</i> 成立 }', prd: V1, pts: P1, trails: true,
+     c: '执行期间，意识点逐步向 PRD 域聚集，直到所有执行都满足 PRD v1。'},
+    {act: 3, t: '第 1 轮 · 客户反馈', m: '反馈使 <i>P</i><sub>1</sub> → <i>P</i><sub>2</sub>，覆盖率 <i>ρ</i> 上升。返工集合 <i>B</i><sub>1</sub> = { <i>i</i> : <i>x<sub>i</sub></i> ∉ <i>P</i><sub>2</sub> }', prd: V2, ghost: V1, pts: P1,
+     c: '客户看到阶段成果后给出反馈，PRD 随之修订为 v2，PRD 域移动。一部分原本在域内的意识点落到了新的 PRD 域之外（红色）：对应的执行不再符合客户的意图，需要<b>返工</b>。'},
+    {act: 3, t: '第 2 轮 · 执行', m: '只有 <i>B</i><sub>1</sub> 中的意识点需要移动，本轮用时 <i>T</i><sub>2</sub>', prd: V2, pts: P2, trails: true,
+     c: '需要返工的意识点向新的 PRD 域聚集，仍在域内的不受影响。'},
+    {act: 3, t: '第 2 轮 · 客户反馈', m: '<i>P</i><sub>2</sub> → <i>P</i><sub>3</sub>。PRD 域这次移动的幅度比上次小，返工集合也更小：|<i>B</i><sub>2</sub>| &lt; |<i>B</i><sub>1</sub>|', prd: V3, ghost: V2, pts: P2,
+     c: 'PRD 修订为 v3。PRD 域离真实需求域更近，这次移动更小，需要返工的意识点也更少。'},
+    {act: 3, t: '第 3 轮 · 执行', m: '<i>B</i><sub>2</sub> 中的意识点回到 <i>P</i><sub>3</sub>，本轮用时 <i>T</i><sub>3</sub>', prd: V3, pts: P3, trails: true,
+     c: '需要返工的意识点回到 PRD v3 的域内。'},
+    {act: 3, t: '第 3 轮 · 客户验收', m: '终止条件：<i>R</i> ⊆ <i>P<sub>K</sub></i>（<i>ρ</i> = 1），并且 <i>x<sub>i</sub></i> ∈ <i>P<sub>K</sub></i> 对所有 <i>i</i> 成立。本例 <i>K</i> = 3', prd: V3, pts: P3, later: 'accept',
+     c: '客户验收了交付成果，反馈不再要求修订 PRD。此时 <b>PRD 域覆盖了真实需求域，所有意识点都在 PRD 域之内</b>。真实需求域始终看不见，“覆盖”是对客户验收这一结果的解释；交付也不必与真实需求完全重合，把它包住就够了。'},
+    {act: 4, t: '两个最优化问题', m: '交付周期 <i>T</i> = Σ<sub><i>k</i>=1…<i>K</i></sub> ( <i>T<sub>k</sub></i> + <i>w<sub>k</sub></i> )，<i>w<sub>k</sub></i> 是第 <i>k</i> 轮等待客户反馈的时间。<br>① 最小化每一轮的 <i>T<sub>k</sub></i>　　② 最小化轮数 <i>K</i>，约束是 <i>R</i> ⊆ <i>P<sub>K</sub></i>', prd: V1, pts: P0, later: 'q12', nodist: true,
+     c: '迭代的效率取决于两个问题。<b>①</b> 意识点多快聚集到 PRD 域，决定每一轮用多长时间。<b>②</b> 用多少次客户反馈让 PRD 域覆盖真实需求域，决定一共需要几轮。目标是：① 尽量快；② 反馈次数尽量少。'},
+    {act: 4, t: '把效率画成一条曲线', card: 'curve', m: '<i>d̄</i>(<i>t</i>) = (1/<i>n</i>) Σ<sub><i>i</i></sub> <i>d<sub>i</sub></i>(<i>t</i>)　　<i>T</i> = Σ<sub><i>k</i>=1…<i>K</i></sub> ( <i>T<sub>k</sub></i> + <i>w<sub>k</sub></i> )。本例 <i>K</i> = 3',
+     c: '把所有意识点到 PRD 域的平均距离画成随时间变化的曲线。执行期间曲线下降到 0；等到客户反馈后 PRD 域移动，曲线跳起，再下降。最后一次回到 0 并通过客户验收的时刻，就是交付周期 <i class="mth">T</i>。曲线降得越快、跳起的次数越少，交付越早。'},
+    {act: 4, t: '项目大脑做这两件事', m: '① 缩短 <i>T<sub>k</sub></i>：让每个 <i>d<sub>i</sub></i>(<i>t</i>) 更快降到 0<br>② 减小 <i>K</i>：让每次反馈之后覆盖率 <i>ρ</i> 提高得更多', prd: V1, pts: P0, later: 'q12', nodist: true,
+     c: '项目大脑是在后台运行的 Agent，只做两件事：<b>一是让意识点快速聚集到 PRD 域；二是依据客户反馈，让 PRD 域快速覆盖真实需求域。</b>成员知道它存在，但不需要为它做额外的事；它不参与执行；它的分析结果不用于评价个人。'},
+    {act: 4, t: '第一件事：看清每个意识点的位置', m: '每天估计 <i>x<sub>i</sub></i>(<i>t</i>)，判断 <i>x<sub>i</sub></i>(<i>t</i>) ∈ <i>P<sub>k</sub></i> 是否成立。此时域外个数 <i>m</i> = 0，平均距离 <i>d̄</i> = 0', prd: V2, pts: P2,
+     c: '项目大脑每天整理成员的执行，从中还原每个意识点在图上的位置，判断它是否在 PRD 域之内。图中是某一轮执行中途的状态：所有意识点都在 PRD v2 的域内。'},
+    {act: 4, t: '个别偏离', m: '域外集合 <i>O</i> = { <i>i</i> : <i>x<sub>i</sub></i> ∉ <i>P<sub>k</sub></i> }，偏离向量 <i>v<sub>i</sub></i> = <i>x<sub>i</sub></i> − <i>c<sub>k</sub></i>（<i>c<sub>k</sub></i> 是 PRD 域的中心）。方向一致度 <i>r</i> = ‖ Σ<sub><i>i</i>∈<i>O</i></sub> <i>v<sub>i</sub></i> / ‖<i>v<sub>i</sub></i>‖ ‖ / |<i>O</i>|。这里 <i>r</i> 接近 0：各偏各的', prd: V2, pts: DRIFT, later: 'vec', nodist: true, r: true,
+     c: '执行过程中，个别意识点偏出了 PRD 域，方向各不相同。这说明是个别的理解偏差。'},
+    {act: 4, t: '个别偏离：及时拉回', m: '对 <i>O</i> 中的意识点逐个处理，使 <i>d<sub>i</sub></i> → 0，不等到下一次客户反馈', prd: V2, pts: P2, trails: true,
+     c: '项目大脑及时把这些意识点拉回 PRD 域，不必等到下一次客户反馈才发现。'},
+    {act: 4, t: '同向偏离：及时警示', m: '|<i>O</i>| = 3，<i>r</i> 接近 1：域外的意识点聚成了一簇。这是一个聚类问题，成簇说明偏离有共同的原因，可能是 <i>P<sub>k</sub></i> 本身需要修订', prd: V2, pts: SAME, later: 'warn', nodist: true, r: true,
+     c: '多个意识点朝同一方向偏出 PRD 域时，项目大脑不直接拉回，而是<b>及时发出警示</b>。这种情况成因复杂，问题可能在执行，也可能在 PRD 本身，需要具体分析。'},
+    {act: 4, t: '第二件事：让 PRD 域更快覆盖真实需求域', m: '反馈序列使 <i>ρ</i><sub>1</sub> &lt; <i>ρ</i><sub>2</sub> &lt; <i>ρ</i><sub>3</sub> = 1。目标是每次反馈后 <i>ρ</i> 提高得尽量多，使 <i>K</i> 尽量小', prd: V3, pts: P3, ptsO: 0, below: 'traj',
+     c: '每次客户反馈后，项目大脑整理反馈内容，转成对 PRD 的修订，并尽快传到每一份执行。目标是<b>用最少的反馈次数，让 PRD 域覆盖真实需求域</b>。'},
+    {act: 4, t: '两件事互相牵连', m: '客户反馈反映的是成果与 <i>R</i> 的差距。所有 <i>x<sub>i</sub></i> ∈ <i>P<sub>k</sub></i> 时，这个差距只来自 <i>P<sub>k</sub></i> 与 <i>R</i>；否则还混进了 <i>x<sub>i</sub></i> 与 <i>P<sub>k</sub></i> 的差距，两者分不开', card: 'compare',
+     c: '每次客户反馈之前，意识点必须已经聚进当前的 PRD 域，客户的反馈检验的才是 PRD 本身。意识点仍然分散时，客户指出的问题分不清出在 PRD 还是出在执行，这次反馈就浪费了一部分。所以<b>第一件事做得越好，第二件事需要的反馈次数越少</b>。'},
+    {act: 5, t: '价值', m: '<i>T</i>′ = Σ<sub><i>k</i>=1…<i>K</i>′</sub> ( <i>T<sub>k</sub></i>′ + <i>w<sub>k</sub></i>′ ) &lt; <i>T</i>。其中 <i>T<sub>k</sub></i>′ &lt; <i>T<sub>k</sub></i>（聚集更快），<i>K</i>′ &lt; <i>K</i>（轮数更少），<i>w<sub>k</sub></i>′ ≤ <i>w<sub>k</sub></i>（反馈周期可以缩短）', card: 'curve2',
+     c: '灰色曲线是现状，绿色曲线是有项目大脑之后。意识点更快聚进 PRD 域，每一轮用时缩短；每次反馈都能准确检验 PRD，迭代轮数减少。省下的时间可以投入其他项目，也可以用来缩短反馈周期，比如从每周一次改为两三天一次。两种用法都提高项目的投入产出比。'},
+    {act: 5, t: '总结与待验证', m: '假设一：<i>T</i> 的主要部分来自这两段距离。<br>假设二：<i>x<sub>i</sub></i>(<i>t</i>) 可以从成员的讨论和执行中估计出来', card: 'summary',
+     c: '“交付慢主要卡在这两段距离上”是一个假设，需要在 Company OS 搭建完成后，用真实项目对比验证。如何从执行中还原意识点的位置、用什么方法计算，另行设计。'}
+  ];
+
+  // ---------- 绘图小工具 ----------
+  function r1(n) { return Math.round(n * 10) / 10; }
+  function ell(v, cls) { return '<ellipse class="' + cls + '" cx="' + v.cx + '" cy="' + v.cy + '" rx="' + v.rx + '" ry="' + v.ry + '"/>'; }
+  function lbl(x, y, txt, cls, anchor) {
+    return '<text class="k-lbl ' + (cls || '') + '" x="' + x + '" y="' + y + '" text-anchor="' + (anchor || 'middle') + '">' + txt + '</text>';
+  }
+  function arrow(x1, y1, x2, y2, cls, mk, a, b) {
+    var dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
+    a = a || 0; b = b || 0;
+    return '<line class="' + cls + '" x1="' + r1(x1 + ux * a) + '" y1="' + r1(y1 + uy * a) + '" x2="' + r1(x2 - ux * b) + '" y2="' + r1(y2 - uy * b) + '" marker-end="url(#' + mk + ')"/>';
+  }
+  function badge(x, y, n, colorVar) {
+    return '<circle cx="' + x + '" cy="' + y + '" r="15" style="fill:var(' + colorVar + ')"/>' +
+      '<text x="' + x + '" y="' + y + '" text-anchor="middle" dominant-baseline="central" class="badge-t">' + n + '</text>';
+  }
+  function toEdge(x, y, v) {
+    var dx = v.cx - x, dy = v.cy - y;
+    var t = 1 - 1 / Math.sqrt(Math.pow(dx / v.rx, 2) + Math.pow(dy / v.ry, 2));
+    return [x + dx * t, y + dy * t];
+  }
+  function inside(p, v) { return Math.pow((p.x - v.cx) / v.rx, 2) + Math.pow((p.y - v.cy) / v.ry, 2) <= 1; }
+  function ptMarkup(x, y, out) {
+    return '<g class="pt' + (out ? ' out' : '') + '" transform="translate(' + x + ' ' + y + ')"><circle class="halo" r="12.5"/><circle class="core" r="7.5"/></g>';
+  }
+
+  function renderBelow(s) {
+    if (s.ghost) {
+      var g = s.ghost, p = s.prd;
+      return ell(g, 'k-ghost') + lbl(g.cx - g.rx * 0.55, g.cy - g.ry - 4, 'P' + SUBS[+g.v.slice(1)], 'g') +
+        arrow(g.cx, g.cy, p.cx, p.cy, 'k-move', 'mk-green', 8, 8);
+    }
+    if (s.below === 'traj') {
+      return ell(V1, 'k-ghost') + lbl(V1.cx, V1.cy - V1.ry - 12, 'PRD v1', 'g') +
+        ell(V2, 'k-ghost') + lbl(V2.cx, V2.cy - V2.ry - 12, 'PRD v2', 'g') +
+        arrow(V1.cx, V1.cy, V2.cx, V2.cy, 'k-move', 'mk-green', 6, 6) +
+        arrow(V2.cx, V2.cy, V3.cx, V3.cy, 'k-move', 'mk-green', 6, 6) +
+        lbl(440, 270, '反馈 1', 'm b') + lbl(523, 298, '反馈 2', 'm b');
+    }
+    return '';
+  }
+
+  function renderLater(s) {
+    if (s.later === 'accept') {
+      return '<rect x="668" y="122" width="132" height="36" rx="18" style="fill:var(--k-ok)"/>' +
+        '<path d="M683,140 l6,6 l11,-12" style="fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round"/>' +
+        '<text x="708" y="140" dominant-baseline="central" class="badge-w">客户验收</text>';
+    }
+    if (s.later === 'warn') {
+      return '<rect x="196" y="118" width="132" height="36" rx="18" style="fill:var(--k-amber)"/>' +
+        '<path d="M220,125 L232,146 L208,146 Z" style="fill:#111"/>' +
+        '<text x="220" y="141" text-anchor="middle" style="fill:var(--k-amber);font-size:12px;font-weight:800">!</text>' +
+        '<text x="240" y="136" dominant-baseline="central" class="badge-d">及时警示</text>' + vecs(s);
+    }
+    if (s.later === 'vec') return vecs(s);
+    if (s.later === 'q12') {
+      var out = [0, 1, 3, 5].map(function (k) {
+        var x = P0[k][0], y = P0[k][1], e = toEdge(x, y, V1);
+        return arrow(x, y, e[0], e[1], 'k-a1', 'mk-blue', 13, 3);
+      }).join('');
+      return out + arrow(442, 245, 546, 276, 'k-a2', 'mk-green', 0, 0) +
+        badge(222, 330, '1', '--k-blue') + lbl(244, 336, '意识点 → PRD 域', 'b', 'start') +
+        badge(494, 228, '2', '--k-green') + lbl(516, 234, 'PRD 域 → 真实需求域', 'b', 'start');
+    }
+    return '';
+  }
+
+  // 偏离向量与方向一致度
+  function vecs(s) {
+    var c = s.prd, out = '', sx = 0, sy = 0, m = 0;
+    s.pts.forEach(function (p) {
+      if (inside({x: p[0], y: p[1]}, c)) return;
+      var l = Math.hypot(p[0] - c.cx, p[1] - c.cy);
+      sx += (p[0] - c.cx) / l; sy += (p[1] - c.cy) / l; m++;
+      out += arrow(c.cx, c.cy, p[0], p[1], 'k-vec', 'mk-amber', 7, 15);
+    });
+    var r = m ? Math.hypot(sx, sy) / m : 0;
+    if (r * 150 > 24) out += arrow(c.cx, c.cy, c.cx + sx / m * 150, c.cy + sy / m * 150, 'k-res', 'mk-fg', 0, 0);
+    out += '<path d="M' + (c.cx - 7) + ',' + c.cy + ' h14 M' + c.cx + ',' + (c.cy - 7) + ' v14" style="stroke:var(--foreground,#18181b);stroke-width:2.4"/>' +
+      '<text x="' + (c.cx + 10) + '" y="' + (c.cy + 22) + '" class="c-mth c-t" style="font-size:17px">c' + SUBS[+c.v.slice(1)] + '</text>' +
+      lbl(c.cx, c.cy + c.ry + 54, '方向一致度 r = ' + r.toFixed(2) + (r > 0.7 ? '，同向' : '，各偏各的'), 'b');
+    return out;
+  }
+
+  // 收敛曲线：每段 [起点 x, 起点距离, 降到 0 的 x, 下一次反馈的 x]
+  var BASE = [[110, 1, 330, 380], [380, 0.55, 560, 610], [610, 0.3, 730, 780]];
+  var BRAIN = [[110, 1, 230, 260], [260, 0.4, 350, 380]];
+  var SUBS = ['', '₁', '₂', '₃'];
+  function curvePath(segs) {
+    var Y0 = 440, H = 320, d = '';
+    segs.forEach(function (g, i) {
+      var y0 = Y0 - g[1] * H, w = g[2] - g[0];
+      d += (i ? ' L' : 'M') + g[0] + ',' + r1(y0) + ' C' + r1(g[0] + w * 0.25) + ',' + r1(y0 + (Y0 - y0) * 0.75) + ' ' +
+        r1(g[0] + w * 0.6) + ',' + Y0 + ' ' + g[2] + ',' + Y0 + ' L' + g[3] + ',' + Y0;
+    });
+    return d;
+  }
+  function axes() {
+    return '<line class="c-axis" x1="110" y1="440" x2="900" y2="440" marker-end="url(#mk-fg)"/>' +
+      '<line class="c-axis" x1="110" y1="440" x2="110" y2="84" marker-end="url(#mk-fg)"/>' +
+      '<text x="124" y="92" class="c-t" style="font-size:18px">平均距离 <tspan class="c-mth">d̄</tspan>(<tspan class="c-mth">t</tspan>)</text>' +
+      '<text x="906" y="446" class="c-t" style="font-size:18px">时间 <tspan class="c-mth">t</tspan></text>' +
+      '<text x="96" y="446" text-anchor="end" class="c-m" style="font-size:16px">0</text>' +
+      '<text x="480" y="528" text-anchor="middle" class="c-m" style="font-size:15px">示意图，非实测数据</text>';
+  }
+  function vline(x, label, color) {
+    return '<line x1="' + x + '" y1="440" x2="' + x + '" y2="112" style="stroke:' + color + ';stroke-width:2;stroke-dasharray:6 5"/>' +
+      '<text x="' + x + '" y="102" text-anchor="middle" style="font-size:18px;font-weight:700;fill:' + color + '">' + label + '</text>';
+  }
+  function curveCard() {
+    var out = axes() + '<path class="c-cur" d="' + curvePath(BASE) + '"/>';
+    BASE.forEach(function (g, i) {
+      var k = SUBS[i + 1];
+      out += '<line x1="' + (g[0] + 2) + '" y1="460" x2="' + (g[2] - 2) + '" y2="460" style="stroke:var(--k-blue);stroke-width:5"/>' +
+        '<text x="' + (g[0] + g[2]) / 2 + '" y="486" text-anchor="middle" class="c-mth" style="font-size:19px;fill:var(--k-blue)">T' + k + '</text>' +
+        '<line x1="' + (g[2] + 2) + '" y1="460" x2="' + (g[3] - 2) + '" y2="460" style="stroke:var(--muted-foreground,#71717a);stroke-width:5"/>' +
+        '<text x="' + (g[2] + g[3]) / 2 + '" y="486" text-anchor="middle" class="c-mth c-m" style="font-size:19px">w' + k + '</text>';
+      if (i) out += '<text x="' + (g[0] + 10) + '" y="' + r1(440 - g[1] * 320 - 6) + '" class="c-t" style="font-size:17px;font-weight:650">反馈 ' + i + '：v' + i + ' → v' + (i + 1) + '</text>';
+    });
+    return out + vline(780, '客户验收，t = T', 'var(--k-ok)') +
+      '<text x="150" y="150" class="c-t" style="font-size:17px">第 1 轮执行：意识点向 PRD v1 聚集</text>';
+  }
+  function curveCard2() {
+    return axes() + '<path class="c-cur dim" d="' + curvePath(BASE) + '"/>' +
+      '<path class="c-cur g" d="' + curvePath(BRAIN) + '"/>' +
+      vline(380, 'T′', 'var(--k-green)') + vline(780, 'T', 'var(--muted-foreground,#71717a)') +
+      '<line x1="388" y1="250" x2="772" y2="250" class="c-axis" marker-start="url(#mk-fg)" marker-end="url(#mk-fg)"/>' +
+      '<text x="580" y="238" text-anchor="middle" class="c-t" style="font-size:20px;font-weight:700">省下的时间 T − T′</text>' +
+      '<line x1="430" y1="150" x2="480" y2="150" class="c-cur dim"/><text x="490" y="156" class="c-t" style="font-size:17px">现状：下降慢，跳起 2 次</text>' +
+      '<line x1="430" y1="182" x2="480" y2="182" class="c-cur g"/><text x="490" y="188" class="c-t" style="font-size:17px">有项目大脑：下降快，跳起 1 次</text>';
+  }
+
+  function polar(deg, r) { var a = deg * Math.PI / 180; return [480 + r * Math.cos(a), 290 + r * Math.sin(a)]; }
+  function arc(a1, a2) {
+    var p = polar(a1, 170), q = polar(a2, 170);
+    return '<path class="c-arc" d="M' + r1(p[0]) + ',' + r1(p[1]) + ' A170,170 0 0 1 ' + r1(q[0]) + ',' + r1(q[1]) + '" marker-end="url(#mk-muted)"/>';
+  }
+  function cnode(cx, cy, label, style) {
+    return '<rect class="c-node" x="' + (cx - 75) + '" y="' + (cy - 30) + '" width="150" height="60" rx="14" style="' + style + '"/>' +
+      '<text x="' + cx + '" y="' + cy + '" text-anchor="middle" dominant-baseline="central" class="c-t" style="font-size:24px;font-weight:700">' + label + '</text>';
+  }
+  function cycleCard(versions) {
+    var token = reduce ? '' : '<circle r="7" style="fill:var(--k-blue)"><animateMotion dur="7s" repeatCount="indefinite" path="M480,120 A170,170 0 1 1 479.9,120"/></circle>';
+    var prd = versions
+      ? '<rect class="c-node" x="421" y="74" width="150" height="60" rx="14" style="stroke:var(--k-green);stroke-width:2;opacity:.45"/>' +
+        '<rect class="c-node" x="413" y="82" width="150" height="60" rx="14" style="stroke:var(--k-green);stroke-width:2;opacity:.7"/>' +
+        cnode(480, 120, 'PRD v3', 'stroke:var(--k-green);stroke-width:2.4') +
+        '<text x="590" y="98" class="c-t" style="font-size:18px;font-weight:700;fill:var(--k-green)">v1 → v2 → v3</text>' +
+        '<text x="590" y="124" class="c-m" style="font-size:16px">每转一圈，可能产生一个新版本</text>'
+      : cnode(480, 120, 'PRD', 'stroke:var(--k-green);stroke-width:2.4');
+    return arc(-60, 8) + arc(52, 128) + arc(172, 240) + token + prd +
+      cnode(627, 375, '执行', 'stroke:var(--k-blue);stroke-width:2.4') +
+      cnode(333, 375, '真实需求', 'stroke:var(--k-violet);stroke-width:2.4;stroke-dasharray:8 6') +
+      '<text x="668" y="206" class="c-t" style="font-size:18px">按 PRD 执行</text>' +
+      '<text x="480" y="500" text-anchor="middle" class="c-t" style="font-size:18px">交付阶段成果，由客户检验</text>' +
+      '<text x="292" y="206" text-anchor="end" class="c-t" style="font-size:18px">客户反馈，修订 PRD</text>' +
+      '<text x="480" y="282" text-anchor="middle" class="c-m" style="font-size:18px">每转一圈</text>' +
+      '<text x="480" y="310" text-anchor="middle" class="c-m" style="font-size:18px">两段距离都缩小一些</text>';
+  }
+
+  var CARDS = {
+    cycle: function () { return cycleCard(false); },
+    curve: curveCard,
+    curve2: curveCard2,
+    versions: function () { return cycleCard(true); },
+    rollback: function () {
+      function col(cx, v, dim) {
+        return '<g style="' + (dim ? 'opacity:.4' : '') + '">' +
+          '<rect x="' + (cx - 90) + '" y="150" width="180" height="150" rx="14" style="fill:none;stroke:var(--border,#e4e4e7);stroke-width:1.5"/>' +
+          '<rect class="c-node" x="' + (cx - 70) + '" y="166" width="140" height="50" rx="10" style="stroke:var(--k-green);stroke-width:2"/>' +
+          '<text x="' + cx + '" y="191" text-anchor="middle" dominant-baseline="central" class="c-t" style="font-size:20px;font-weight:700">PRD ' + v + '</text>' +
+          '<rect class="c-node" x="' + (cx - 70) + '" y="234" width="140" height="50" rx="10" style="stroke:var(--k-blue);stroke-width:2"/>' +
+          '<text x="' + cx + '" y="259" text-anchor="middle" dominant-baseline="central" class="c-t" style="font-size:20px;font-weight:700">执行 ' + v + '</text></g>';
+      }
+      return '<text x="480" y="100" text-anchor="middle" class="c-m" style="font-size:20px">每一版 PRD 和对应的执行成果都有记录</text>' +
+        col(220, 'v1', false) + col(480, 'v2', false) + col(740, 'v3', true) +
+        '<line class="c-arc" x1="314" y1="225" x2="386" y2="225" marker-end="url(#mk-muted)"/>' +
+        '<line class="c-arc" x1="574" y1="225" x2="646" y2="225" marker-end="url(#mk-muted)" style="opacity:.5"/>' +
+        '<text x="350" y="212" text-anchor="middle" class="c-m" style="font-size:15px">反馈</text>' +
+        '<text x="610" y="212" text-anchor="middle" class="c-m" style="font-size:15px;opacity:.6">反馈</text>' +
+        '<text x="740" y="330" text-anchor="middle" style="font-size:17px;font-weight:650;fill:var(--k-red)">这次修订被证明有误</text>' +
+        '<path d="M740,346 C740,420 480,420 480,312" style="fill:none;stroke:var(--foreground,#18181b);stroke-width:2.4" marker-end="url(#mk-fg)"/>' +
+        '<text x="610" y="440" text-anchor="middle" class="c-t" style="font-size:20px;font-weight:700">回退到 v2</text>' +
+        '<text x="480" y="488" text-anchor="middle" class="c-m" style="font-size:18px">从 v2 继续迭代，不必推倒重来</text>';
+    },
+    cover: function () {
+      var dots = [[70,44],[88,38],[104,46],[68,62],[86,58],[106,64],[80,76],[98,78]].map(function (d) {
+        return '<circle cx="' + d[0] + '" cy="' + d[1] + '" r="4.5" style="fill:var(--k-blue)"/>';
+      }).join('');
+      return '<text x="480" y="150" text-anchor="middle" class="c-t" style="font-size:36px;font-weight:700">让意识点和 PRD 一起</text>' +
+        '<text x="480" y="200" text-anchor="middle" class="c-t" style="font-size:36px;font-weight:700">收敛到客户的真实需求</text>' +
+        '<g transform="translate(400 250)"><rect class="k-box" x="0" y="0" width="160" height="110" rx="6"/>' +
+        '<ellipse class="k-prd" cx="88" cy="57" rx="40" ry="34" style="stroke-width:2"/>' +
+        '<circle class="k-need" cx="90" cy="57" r="24" style="stroke-width:2;stroke-dasharray:5 4"/>' + dots + '</g>' +
+        '<text x="480" y="420" text-anchor="middle" class="c-m" style="font-size:19px">点击画面，或按键盘 → 键，逐步播放</text>';
+    },
+    problem: function () {
+      function node(x, label, style) {
+        return '<rect class="c-node" x="' + x + '" y="214" width="160" height="72" rx="14" style="' + style + '"/>' +
+          '<text x="' + (x + 80) + '" y="250" text-anchor="middle" dominant-baseline="central" class="c-t" style="font-size:26px;font-weight:700">' + label + '</text>';
+      }
+      return '<text x="480" y="140" text-anchor="middle" class="c-m" style="font-size:22px">执行交给 Agent 之后，时间主要耗在两段距离上</text>' +
+        node(140, '执行', 'stroke:var(--k-blue);stroke-width:2.4') +
+        node(400, 'PRD', 'stroke:var(--k-green);stroke-width:2.4') +
+        node(660, '真实需求', 'stroke:var(--k-violet);stroke-width:2.4;stroke-dasharray:8 6') +
+        '<line class="c-dash" x1="308" y1="250" x2="392" y2="250" marker-start="url(#mk-muted)" marker-end="url(#mk-muted)"/>' +
+        '<line class="c-dash" x1="568" y1="250" x2="652" y2="250" marker-start="url(#mk-muted)" marker-end="url(#mk-muted)"/>' +
+        '<text x="350" y="334" text-anchor="middle" class="c-t" style="font-size:22px;font-weight:700">距离一</text>' +
+        '<text x="350" y="366" text-anchor="middle" class="c-t" style="font-size:18px">执行是否符合 PRD</text>' +
+        '<text x="350" y="398" text-anchor="middle" class="c-m" style="font-size:16px">表现：成员之间理解不一致</text>' +
+        '<text x="610" y="334" text-anchor="middle" class="c-t" style="font-size:22px;font-weight:700">距离二</text>' +
+        '<text x="610" y="366" text-anchor="middle" class="c-t" style="font-size:18px">PRD 是否对准真实需求</text>' +
+        '<text x="610" y="398" text-anchor="middle" class="c-m" style="font-size:16px">表现：需求反复修改和返工</text>';
+    },
+    compare: function () {
+      var V = {rx: 120, ry: 85};
+      function panel(x0, title, offs, note, noteColor) {
+        var cx = x0 + 185, cy = 227;
+        var pts = offs.map(function (o) {
+          var p = {x: cx + o[0], y: cy + o[1]};
+          return ptMarkup(p.x, p.y, !inside(p, {cx: cx, cy: cy, rx: V.rx, ry: V.ry}));
+        }).join('');
+        return '<text x="' + cx + '" y="68" text-anchor="middle" class="c-t" style="font-size:20px;font-weight:700">' + title + '</text>' +
+          '<rect class="k-box" x="' + x0 + '" y="88" width="370" height="274" rx="6"/>' +
+          '<ellipse class="k-prd" cx="' + cx + '" cy="' + cy + '" rx="' + V.rx + '" ry="' + V.ry + '"/>' +
+          '<text class="k-lbl g b" x="' + cx + '" y="' + (cy - V.ry - 12) + '" text-anchor="middle">PRD 域</text>' + pts +
+          '<text x="' + cx + '" y="404" text-anchor="middle" style="font-size:19px;font-weight:650;fill:' + noteColor + '">' + note + '</text>';
+      }
+      return panel(60, '反馈前：意识点已聚进 PRD 域',
+          [[-60,-30],[-15,-45],[35,-35],[70,0],[-75,15],[-25,10],[25,25],[60,45]],
+          '反馈检验的是 PRD 本身', 'var(--k-green)') +
+        panel(530, '反馈前：意识点仍然分散',
+          [[-150,-20],[-15,-45],[95,-75],[70,0],[-75,95],[-25,10],[150,60],[60,45]],
+          '分不清问题出在 PRD 还是执行', 'var(--k-red)');
+    },
+    value: function () {
+      function box(x, n, colorVar, big, small) {
+        return '<rect class="c-node" x="' + x + '" y="110" width="360" height="200" rx="16" style="stroke:var(--border,#e4e4e7)"/>' +
+          badge(x + 32, 142, n, colorVar) +
+          '<text x="' + (x + 180) + '" y="205" text-anchor="middle" class="c-t" style="font-size:32px;font-weight:700">' + big + '</text>' +
+          '<text x="' + (x + 180) + '" y="255" text-anchor="middle" class="c-m" style="font-size:19px">' + small + '</text>';
+      }
+      return box(100, '1', '--k-blue', '每轮用时缩短', '意识点更快聚进 PRD 域') +
+        box(500, '2', '--k-green', '迭代轮数减少', '每次反馈都能准确检验 PRD') +
+        '<text x="480" y="392" text-anchor="middle" class="c-t" style="font-size:22px">省下的时间：投入其他项目，或缩短反馈周期</text>';
+    },
+    summary: function () {
+      return '<text x="480" y="128" text-anchor="middle" class="c-t" style="font-size:32px;font-weight:700">项目大脑只做两件事</text>' +
+        badge(168, 210, '1', '--k-blue') +
+        '<text x="196" y="210" dominant-baseline="central" class="c-t" style="font-size:24px">让意识点快速聚集到 PRD 域</text>' +
+        badge(168, 278, '2', '--k-green') +
+        '<text x="196" y="278" dominant-baseline="central" class="c-t" style="font-size:24px">依据客户反馈，用最少的反馈次数让 PRD 域覆盖真实需求域</text>' +
+        '<line x1="120" y1="346" x2="840" y2="346" style="stroke:var(--border,#e4e4e7);stroke-width:1.5"/>' +
+        '<text x="480" y="398" text-anchor="middle" class="c-m" style="font-size:19px">交付效率能否因此提高，待 Company OS 搭建完成后用真实项目验证</text>';
+    }
+  };
+
+  // ---------- 页面元素 ----------
+  function $(id) { return document.getElementById(id); }
+  var el = {
+    svg: $('svg'), main: $('g-main'), box: $('box'), boxLbl: $('box-lbl'), need: $('need'), needLbl: $('need-lbl'),
+    prd: $('prd'), prdLbl: $('prd-lbl'), below: $('g-below'), trails: $('g-trails'), pts: $('g-pts'),
+    later: $('g-later'), card: $('g-card'), title: $('title'), kicker: $('kicker'), caption: $('caption'),
+    count: $('count'), prev: $('prev'), next: $('next'), replay: $('replay'), bar: $('bar'),
+    legend: $('legend'), acts: $('acts'), stage: $('stage'), hud: $('hud'), formula: $('formula'),
+    cover: $('cover'), clipEll: $('clip-ell'), dist: $('g-dist'), grid: $('g-grid'),
+    hK: $('h-k'), hRho: $('h-rho'), hN: $('h-n'), hM: $('h-m'), hD: $('h-d'), hR: $('h-r')
+  };
+  var ptEls = P0.map(function () {
+    var g = document.createElementNS(NS, 'g');
+    g.setAttribute('class', 'pt');
+    g.innerHTML = '<circle class="halo" r="12.5"/><circle class="core" r="7.5"/>';
+    el.pts.appendChild(g);
+    return g;
+  });
+  ptEls.forEach(function (g, i) {
+    var t = document.createElementNS(NS, 'text');
+    t.setAttribute('x', 11); t.setAttribute('y', -10);
+    t.textContent = 'x' + '₁₂₃₄₅₆₇₈'.charAt(i);
+    g.appendChild(t);
+  });
+  var distEls = P0.map(function () {
+    var ln = document.createElementNS(NS, 'line');
+    ln.setAttribute('class', 'k-dist');
+    ln.style.display = 'none';
+    el.dist.appendChild(ln);
+    return ln;
+  });
+  (function () {
+    var h = '', x, y;
+    for (x = 210; x < 810; x += 60) h += '<line class="k-grid" x1="' + x + '" y1="61" x2="' + x + '" y2="479"/>';
+    for (y = 120; y < 480; y += 60) h += '<line class="k-grid" x1="151" y1="' + y + '" x2="809" y2="' + y + '"/>';
+    el.grid.innerHTML = h;
+  })();
+  // 真实需求域内的采样点，用来数值计算覆盖率
+  var NEED = {cx: 560, cy: 280, r: 70}, SAMPLES = [];
+  (function () {
+    for (var x = -70; x <= 70; x += 5) for (var y = -70; y <= 70; y += 5) {
+      if (x * x + y * y <= 4900) SAMPLES.push({x: NEED.cx + x, y: NEED.cy + y});
+    }
+  })();
+  var actStart = ACTS.map(function (_, k) { for (var i = 0; i < STEPS.length; i++) { if (STEPS[i].act === k) return i; } return 0; });
+  var actBtns = ACTS.map(function (name, k) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = name;
+    b.addEventListener('click', function () { go(actStart[k], true); });
+    el.acts.appendChild(b);
+    return b;
+  });
+
+  // ---------- 状态与动画 ----------
+  var live = {main: 0, box: 0, need: 0, prdO: 0, prd: {cx: V1.cx, cy: V1.cy, rx: V1.rx, ry: V1.ry},
+              pts: P0.map(function (p) { return {x: p[0], y: p[1], o: 0}; })};
+  var cur = -1, raf = 0, trails = [];
+
+  function target(i) {
+    var s = STEPS[i], card = !!s.card;
+    var prd = s.prd ? {cx: s.prd.cx, cy: s.prd.cy, rx: s.prd.rx, ry: s.prd.ry}
+                    : {cx: live.prd.cx, cy: live.prd.cy, rx: live.prd.rx, ry: live.prd.ry};
+    var o = s.ptsO !== undefined ? s.ptsO : 1;
+    var pts = s.pts ? s.pts.map(function (p) { return {x: p[0], y: p[1], o: o}; })
+                    : live.pts.map(function (p) { return {x: p.x, y: p.y, o: 0}; });
+    return {main: card ? 0 : 1, box: card ? 0 : 1, need: (card || s.need === false) ? 0 : 1,
+            prdO: (!card && s.prd) ? 1 : 0, prd: prd, pts: pts};
+  }
+  function lerp(a, b, e) { return a + (b - a) * e; }
+  function mix(A, B, e) {
+    return {main: lerp(A.main, B.main, e), box: lerp(A.box, B.box, e), need: lerp(A.need, B.need, e), prdO: lerp(A.prdO, B.prdO, e),
+      prd: {cx: lerp(A.prd.cx, B.prd.cx, e), cy: lerp(A.prd.cy, B.prd.cy, e), rx: lerp(A.prd.rx, B.prd.rx, e), ry: lerp(A.prd.ry, B.prd.ry, e)},
+      pts: A.pts.map(function (p, i) { var q = B.pts[i]; return {x: lerp(p.x, q.x, e), y: lerp(p.y, q.y, e), o: lerp(p.o, q.o, e)}; })};
+  }
+  function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+
+  function apply(L) {
+    el.main.style.opacity = L.main;
+    el.box.style.opacity = L.box; el.boxLbl.style.opacity = L.box;
+    el.need.style.opacity = L.need; el.needLbl.style.opacity = L.need;
+    var p = L.prd;
+    el.prd.setAttribute('cx', r1(p.cx)); el.prd.setAttribute('cy', r1(p.cy));
+    el.prd.setAttribute('rx', r1(p.rx)); el.prd.setAttribute('ry', r1(p.ry));
+    el.prd.style.opacity = L.prdO;
+    el.prdLbl.setAttribute('x', r1(p.cx)); el.prdLbl.setAttribute('y', r1(p.cy - p.ry - 12));
+    el.prdLbl.style.opacity = L.prdO;
+    L.pts.forEach(function (q, i) {
+      ptEls[i].setAttribute('transform', 'translate(' + r1(q.x) + ' ' + r1(q.y) + ')');
+      ptEls[i].style.opacity = q.o;
+    });
+    el.grid.style.opacity = L.box;
+    el.clipEll.setAttribute('cx', r1(p.cx)); el.clipEll.setAttribute('cy', r1(p.cy));
+    el.clipEll.setAttribute('rx', r1(p.rx)); el.clipEll.setAttribute('ry', r1(p.ry));
+    el.cover.style.opacity = Math.min(L.need, L.prdO) * 0.3;
+    var st = STEPS[cur] || {}, n = 0, m = 0, sum = 0, ux = 0, uy = 0;
+    L.pts.forEach(function (q, i) {
+      var ln = distEls[i], vis = q.o > 0.5 && L.prdO > 0.5;
+      if (vis) n++;
+      if (!vis || inside(q, p)) { ln.style.display = 'none'; return; }
+      var e = toEdge(q.x, q.y, p), dx = e[0] - q.x, dy = e[1] - q.y, d = Math.hypot(dx, dy) || 1;
+      var vx = q.x - p.cx, vy = q.y - p.cy, vl = Math.hypot(vx, vy) || 1;
+      m++; sum += d; ux += vx / vl; uy += vy / vl;
+      if (st.nodist || d < 20) { ln.style.display = 'none'; return; }
+      ln.style.display = '';
+      ln.setAttribute('x1', r1(q.x + dx / d * 14)); ln.setAttribute('y1', r1(q.y + dy / d * 14));
+      ln.setAttribute('x2', r1(e[0])); ln.setAttribute('y2', r1(e[1]));
+    });
+    var hasPrd = L.prdO > 0.5;
+    el.hK.textContent = hasPrd && st.prd ? st.prd.v.slice(1) : '—';
+    if (hasPrd && L.need > 0.5) {
+      var cnt = 0;
+      SAMPLES.forEach(function (q) { if (inside(q, p)) cnt++; });
+      el.hRho.textContent = Math.round(cnt / SAMPLES.length * 100) + '%';
+    } else el.hRho.textContent = '—';
+    el.hN.textContent = n ? n : '—';
+    el.hM.textContent = n ? m : '—';
+    el.hD.textContent = n ? (sum / n / 660).toFixed(2) : '—';
+    el.hR.textContent = (st.r && m >= 2) ? (Math.hypot(ux, uy) / m).toFixed(2) : '—';
+    trails.forEach(function (tr) {
+      var q = L.pts[tr.i], dx = q.x - tr.x, dy = q.y - tr.y, d = Math.hypot(dx, dy);
+      if (d < 18) { tr.line.style.display = 'none'; return; }
+      tr.line.style.display = '';
+      var ux = dx / d, uy = dy / d;
+      tr.line.setAttribute('x1', r1(tr.x + ux * 3)); tr.line.setAttribute('y1', r1(tr.y + uy * 3));
+      tr.line.setAttribute('x2', r1(q.x - ux * 12)); tr.line.setAttribute('y2', r1(q.y - uy * 12));
+    });
+  }
+
+  function run(from, to, dur, done) {
+    cancelAnimationFrame(raf);
+    if (!dur) { live = to; apply(live); done(); return; }
+    var t0 = performance.now();
+    function tick(now) {
+      var k = Math.min(1, (now - t0) / dur);
+      live = mix(from, to, ease(k));
+      apply(live);
+      if (k < 1) raf = requestAnimationFrame(tick); else done();
+    }
+    raf = requestAnimationFrame(tick);
+  }
+
+  function setLayer(g, html, delay, anim) {
+    clearTimeout(g._t);
+    if (html && g._html === html) return;
+    g._html = html;
+    if (!html) {
+      if (!anim) { g.style.transition = 'none'; g.style.opacity = '0'; g.innerHTML = ''; return; }
+      g.style.transition = 'opacity .3s ease';
+      g.style.opacity = '0';
+      g._t = setTimeout(function () { g.innerHTML = ''; }, 320);
+      return;
+    }
+    g.style.transition = 'none';
+    g.style.opacity = '0';
+    g.innerHTML = html;
+    if (!anim) { g.style.opacity = '1'; return; }
+    void g.getBoundingClientRect();
+    g.style.transition = 'opacity .4s ease ' + delay + 'ms';
+    g.style.opacity = '1';
+  }
+
+  function go(i, animate) {
+    if (i < 0 || i >= STEPS.length) return;
+    var s = STEPS[i];
+    var forwardOne = animate && cur >= 0 && i === cur + 1;
+    cur = i;
+
+    el.kicker.textContent = ACTS[s.act];
+    el.title.textContent = s.t;
+    el.svg.setAttribute('aria-label', s.t);
+    el.caption.innerHTML = s.c;
+    el.caption.classList.remove('swap');
+    if (animate && !reduce) { void el.caption.offsetWidth; el.caption.classList.add('swap'); }
+    el.count.textContent = (i + 1) + ' / ' + STEPS.length;
+    el.prev.disabled = i === 0;
+    el.next.disabled = i === STEPS.length - 1;
+    el.replay.disabled = i === 0;
+    el.bar.style.width = ((i + 1) / STEPS.length * 100) + '%';
+    actBtns.forEach(function (b, k) { b.setAttribute('aria-current', String(k === s.act)); });
+    el.legend.classList.toggle('off', !!s.card || !s.pts);
+    el.hud.classList.toggle('off', !!s.card);
+    el.formula.innerHTML = s.m || '';
+    el.formula.classList.toggle('off', !s.m);
+
+    var from = live, to = target(i);
+    var dur = (animate && !reduce) ? DUR : 0;
+    el.svg.classList.toggle('instant', !dur);
+    var outFlags = to.pts.map(function (q) { return to.prdO > 0 && !inside(q, to.prd); });
+    ptEls.forEach(function (g, k) { if (!dur || from.pts[k].o < 0.05) g.classList.toggle('out', outFlags[k]); });
+    if (s.prd) el.prdLbl.textContent = 'PRD ' + s.prd.v + ' · P' + SUBS[+s.prd.v.slice(1)];
+
+    el.trails.innerHTML = '';
+    trails = [];
+    if (forwardOne && s.trails && dur) {
+      to.pts.forEach(function (q, k) {
+        var f = from.pts[k];
+        if (f.o > 0.5 && q.o > 0.5 && Math.hypot(q.x - f.x, q.y - f.y) > 18) {
+          var ln = document.createElementNS(NS, 'line');
+          ln.setAttribute('class', 'k-trail');
+          ln.setAttribute('marker-end', 'url(#mk-muted)');
+          ln.style.display = 'none';
+          el.trails.appendChild(ln);
+          trails.push({i: k, x: f.x, y: f.y, line: ln});
+        }
+      });
+    }
+
+    setLayer(el.below, s.card ? '' : renderBelow(s), 0, !!dur);
+    setLayer(el.later, s.card ? '' : renderLater(s), Math.round(dur * 0.8), !!dur);
+    setLayer(el.card, s.card ? CARDS[s.card]() : '', dur ? 150 : 0, !!dur);
+
+    run(from, to, dur, function () {
+      ptEls.forEach(function (g, k) { g.classList.toggle('out', outFlags[k]); });
+    });
+  }
+
+  function next() { if (cur < STEPS.length - 1) go(cur + 1, true); }
+  function prev() { if (cur > 0) go(cur - 1, true); }
+
+  el.next.addEventListener('click', next);
+  el.prev.addEventListener('click', prev);
+  el.replay.addEventListener('click', function () {
+    if (cur <= 0) return;
+    var i = cur;
+    go(i - 1, false);
+    go(i, true);
+  });
+  el.stage.addEventListener('click', next);
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    switch (e.key) {
+      case 'ArrowRight': case 'PageDown': next(); break;
+      case 'ArrowLeft': case 'PageUp': prev(); break;
+      case 'Home': go(0, true); break;
+      case 'End': go(STEPS.length - 1, true); break;
+      default: return;
+    }
+    e.preventDefault();
+  });
+
+  var start = 0;
+  var m = /^#(\d+)$/.exec(window.location.hash || '');
+  if (m) start = Math.min(STEPS.length - 1, Math.max(0, parseInt(m[1], 10) - 1));
+  go(start, false);
+
+  // ---------- 高度 ----------
+  // 各步按内容自然高度显示。嵌在别的页面里时（飞书网页块、Orca），宿主会跟随内容高度伸缩。
+  // 嵌入时先隐藏页面自己的滚动条：宿主调整高度前的一两帧里，滚动条闪现会把文字挤得重新换行。
+  // 如果宿主不跟随（内容持续比窗口高），就恢复滚动条，保证下面的内容还能滚动看到。
+  // 用 requestAnimationFrame 驱动检查：页面没在渲染时（滚出视口、标签页在后台）检查自动暂停。
+  if (window.parent !== window) {
+    var root = document.documentElement, over = 0;
+    root.classList.add('fit');
+    (function check() {
+      if (root.scrollHeight > window.innerHeight + 4) {
+        if (++over >= 10) { root.classList.remove('fit'); return; }
+      } else over = 0;
+      setTimeout(function () { requestAnimationFrame(check); }, 150);
+    })();
+  }
+})();
+</script>
+</body>
+</html>
