@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>易俊杰 Junjie Yi · AI 产品经理作品集</title>
+  <meta name="description" content="易俊杰，清华大学核科学与技术硕士研究生。探索核工程仿真、医疗文档、储能运维与企业协作中的 AI 产品设计、开发和评测。">
+  <link rel="canonical" href="https://doublej171214.github.io/">
+  <meta property="og:title" content="易俊杰 Junjie Yi · 技术型 AI 产品经理">
+  <meta property="og:description" content="五个 AI 产品案例，涵盖核工程仿真、医疗翻译、储能运维与企业协作。">
+  <meta property="og:url" content="https://doublej171214.github.io/">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#fbfaf7">
+  <link rel="icon" href="./assets/yj.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./portfolio.js"></script>
+  <script defer src="./field.js"></script>
+</head>
+<body id="home">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 2v13M7 10l5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .65a11.65 11.65 0 0 0-3.68 22.7c.58.1.8-.25.8-.56v-2.25c-3.25.71-3.93-1.38-3.93-1.38-.53-1.35-1.3-1.71-1.3-1.71-1.06-.73.08-.71.08-.71 1.17.08 1.79 1.21 1.79 1.21 1.04 1.78 2.73 1.27 3.39.97.1-.76.41-1.27.74-1.56-2.59-.3-5.32-1.3-5.32-5.76 0-1.28.46-2.32 1.21-3.14-.12-.3-.52-1.49.12-3.1 0 0 .98-.32 3.2 1.19a11.2 11.2 0 0 1 5.82 0c2.22-1.51 3.2-1.19 3.2-1.19.64 1.61.24 2.8.12 3.1.75.82 1.21 1.86 1.21 3.14 0 4.47-2.74 5.46-5.34 5.75.42.36.79 1.07.79 2.16v3.28c0 .31.22.67.81.56A11.65 11.65 0 0 0 12 .65Z"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <a class="logo" href="#home" aria-label="易俊杰，回到首页"><img src="./assets/yj.svg" width="54" height="38" alt="YJ."></a>
+      <nav id="nav" aria-label="站内导航">
+        <a href="#home" class="active">首页</a><a href="#work">精选项目</a><a href="#experience">个人经历</a><a href="#about">关于我</a>
+      </nav>
+      <div class="tools">
+        <a class="github" aria-label="我的 GitHub 主页" href="https://github.com/doublej171214" target="_blank" rel="noopener"><svg><use href="#github"/></svg></a>
+        <a class="pill resume" href="./assets/Junjie-Yi.pdf" download="易俊杰-AI产品经理.pdf">下载简历<svg><use href="#download"/></svg></a>
+        <button class="menu" aria-label="导航菜单" aria-expanded="false" aria-controls="nav"><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="intro">
+      <div class="wrap hero">
+        <div class="bio">
+          <div class="degree"><i></i>清华大学 <b>/</b> 核科学与技术硕士 <b>/</b> 2027 届</div>
+          <h1>易俊杰 <em lang="en">Junjie Yi</em></h1>
+          <h2>技术型 AI 产品经理</h2>
+          <p>从核工程仿真到医疗文档翻译，我把专业人员反复做的事，<br class="wide">变成 AI 能执行、人能复核的工作流。</p>
+          <div class="actions">
+            <a class="pill dark" href="#work">查看项目<svg><use href="#down"/></svg></a>
+            <a class="pill" href="#contact"><svg><use href="#mail"/></svg>联系我</a>
+          </div>
+        </div>
+        <div class="art">
+          <canvas id="field" aria-label="由粒子构成的三维环结，可拖动旋转"></canvas>
+          <div class="fig"><button id="motion" aria-label="暂停旋转" title="暂停旋转"><svg viewBox="0 0 20 20"><path d="M7 5v10m6-10v10"/></svg></button><span>FIG. 01 &nbsp; / &nbsp; TORUS KNOT</span></div>
+        </div>
+      </div>
+    </section>
+    <section class="wrap section" id="work">
+      <div class="section-head">
+        <h2>精选项目<sup>05</sup></h2>
+        <div class="filters" role="group" aria-label="筛选项目">
+          <button aria-pressed="true" data-filter="all">全部</button><button aria-pressed="false" data-filter="industry">工业智能</button><button aria-pressed="false" data-filter="medical">医疗文档</button><button aria-pressed="false" data-filter="team">企业协作</button>
+        </div>
+      </div>
+      <div class="grid" id="projects"></div>
+      <noscript>请启用 JavaScript 浏览项目详情，或下载页面上方的简历。</noscript>
+    </section>
+    <section id="experience" class="wrap section split">
+      <h2>个人经历</h2>
+      <div class="history">
+        <a href="#companyos"><time>2026.10 — 至今</time><div><h3>灵枢智脉</h3><p>AI Native CompanyOS · 项目负责人</p></div><svg><use href="#arrow"/></svg></a>
+        <a href="#pmi"><time>2026.08 — 2026.09</time><div><h3>清研精准</h3><p>飞书项目管理智能体 · 研发实习生</p></div><svg><use href="#arrow"/></svg></a>
+        <a href="#storage"><time>2026.06 — 2026.08</time><div><h3>西清能源</h3><p>储能电站运维智能体 · 项目组组长</p></div><svg><use href="#arrow"/></svg></a>
+        <a href="#relapcode"><time>2025.08 — 至今</time><div><h3>RELAPCODE</h3><p>核工程仿真智能体 · 创业项目产品负责人</p></div><svg><use href="#arrow"/></svg></a>
+      </div>
+    </section>
+    <section id="about" class="wrap section split">
+      <h2>关于我</h2>
+      <div class="about">
+        <p>我在清华大学攻读核科学与技术硕士学位，研究高温气冷堆的功率历史重构与衰变热计算。做仿真时，我常常要对着手册查一行输入、改一个参数，再等程序跑完。这也是我开始做 RELAPCODE 的原因。</p>
+        <p>做产品时，我会先和使用者一起走一遍流程，找到最费时间、最容易出错的环节。我也写代码做原型，和用户一起定验收标准，再用真实任务检验改动。</p>
+        <div class="education"><div><strong>清华大学</strong><span>核科学与技术 · 硕士在读</span><time>2024.09 — 至今</time></div><div><strong>华北电力大学（北京）</strong><span>核工程与核技术 · 学士</span><time>2020.09 — 2024.07</time></div></div>
+      </div>
+    </section>
+  </main>
+  <footer id="contact">
+    <div class="wrap">
+      <div class="section-head"><h2>联系我</h2><a class="top" href="#home">回到顶部<svg><use href="#down"/></svg></a></div>
+      <div class="email"><a href="mailto:yijj24@mails.tsinghua.edu.cn">yijj24@mails.tsinghua.edu.cn</a><button aria-label="复制邮箱" id="copy"><svg><use href="#copy"/></svg></button><small role="status"></small></div>
+      <div class="bottom"><span>© 2026 Junjie Yi</span><a href="https://github.com/doublej171214" target="_blank" rel="noopener">GitHub <svg><use href="#arrow"/></svg></a></div>
+    </div>
+  </footer>
+  <dialog aria-labelledby="case-title">
+    <div class="case-bar"><span></span><button aria-label="关闭项目"><svg><use href="#cross"/></svg></button></div>
+    <article></article>
+  </dialog>
+</body>
+</html>
