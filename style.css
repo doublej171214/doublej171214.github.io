@@ -93,16 +93,44 @@ sup{font:500 15px var(--mono);vertical-align:top;color:var(--accent);margin-left
 .notice{left:18%;width:64%;padding:2.6cqw 4cqw;background:white;bottom:12%;font-size:2.7cqw;font-weight:bold;box-shadow:0 1cqw 4cqw #365ea324;border-radius:1.6cqw;color:#162747}
 .notice span{float:right;color:#3864de;font-size:2.2cqw;font-weight:400}
 .split{display:grid;grid-template-columns:32% 1fr;border-top:1px solid var(--line);padding-block:74px}
-.history a,.education>div{display:grid;grid-template-columns:32% 1fr auto;align-items:baseline;gap:15px}
+.history a{display:grid;grid-template-columns:32% 1fr auto;align-items:baseline;gap:15px}
 .history a{padding:27px 0;border-bottom:1px solid var(--line);align-items:center}
 .history a:first-child{padding-top:0}
 .history a:last-child{padding-bottom:0;border:none}
 .history h3{font-size:21px;margin-bottom:6px}
 time{font:14px var(--mono);color:var(--grey)}
-.about p{color:#444542;font-size:17px;line-height:2;margin-bottom:16px}
-.education{margin-top:34px}
-.education>div{padding-top:20px;font-size:15px}
+/* Portrait, narrative and education share one set of edges. */
+.profile{
+ display:grid;grid-template-columns:26% minmax(0,1fr);
+ grid-template-areas:"portrait heading" "portrait story" "portrait schools";
+ grid-template-rows:auto 1fr auto;column-gap:6%;row-gap:24px;
+ padding-block:74px;border-top:1px solid var(--line)
+}
+.profile h2{grid-area:heading}
+.portrait{grid-area:portrait;width:100%;height:0;min-height:100%;object-fit:cover;object-position:50% 12%;border-radius:16px}
+.about{grid-area:story;color:#444542;font-size:clamp(17px,1.3vw,18px);line-height:1.9;text-wrap:pretty}
+.about p+p{margin-top:14px}
+.about .origin{display:inline-block}
+.education{grid-area:schools;list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.education li{display:grid;grid-template-columns:32% 1fr auto;align-items:baseline;gap:14px;margin-top:18px;font-size:15px}
 .education span{color:var(--grey)}
+@media(max-width:1100px){
+ .profile{column-gap:5%;grid-template-columns:28% 1fr;row-gap:20px}
+ .about{font-size:16px}
+ .education li{font-size:14px}
+}
+@media(max-width:940px){
+ .profile{grid-template-areas:"portrait heading" "portrait story" "schools schools";grid-template-rows:auto auto auto;grid-template-columns:30% 1fr;padding-block:54px}
+ .education li{grid-template-columns:35% 1fr auto;gap:0}
+}
+@media(max-width:700px){
+ .profile{grid-template-columns:1fr;grid-template-areas:"heading" "portrait" "story" "schools";padding-block:40px 48px}
+ .portrait{height:auto;min-height:0;aspect-ratio:1.8;object-position:50% 6%;border-radius:13px}
+ .about{font-size:15px;line-height:1.9}
+ .education li{grid-template-columns:1fr auto;gap:5px 8px}
+ .education time{grid-row:1;grid-column:2;font-size:12px}
+ .education span{grid-column:1/-1;font-size:13px}
+}
 footer{padding:60px 0 30px;background:var(--ink);color:var(--paper)}
 .top,.bottom a{gap:8px;font-size:14px}
 .top svg{transform:rotate(180deg)}
@@ -134,7 +162,7 @@ article .actions{margin-top:22px}
 .next span{margin-top:8px;font-weight:bold;gap:12px}
 @media(max-width:1100px){
  .wrap{width:89%}.bio p{max-width:26em}.wide{display:none}.hero{min-height:465px}.bio{padding-block:55px}.art{width:54%}nav{gap:28px}
- .split{grid-template-columns:24% 1fr}.history a,.education>div{grid-template-columns:31% 1fr auto}
+ .split{grid-template-columns:24% 1fr}.history a{grid-template-columns:31% 1fr auto}
 }
 @media(max-width:900px){
  h1{font-size:66px}.degree{font-size:13px}.bio p{max-width:21em}.filters button{padding:8px 14px}
@@ -165,10 +193,9 @@ article .actions{margin-top:22px}
  .grid{grid-template-columns:1fr;row-gap:36px}
  .caption{margin:15px 0 7px}.caption h3{font-size:19px}.project p{font-size:14px}.meta{margin-top:10px}
  .cover{border-radius:13px}.split h2{margin-bottom:27px}
- .history a,.education>div{grid-template-columns:1fr auto;gap:8px}
- .history time,.education strong{grid-column:1/-1}
- .history h3{font-size:19px}.history p,.education span,time{font-size:13px}.about p{font-size:15px}
- .education{margin-top:0}.education>div{display:flex;flex-wrap:wrap;gap:5px 10px;justify-content:space-between}.education strong{width:100%}
+ .history a{grid-template-columns:1fr auto;gap:8px}
+ .history time{grid-column:1/-1}
+ .history h3{font-size:19px}.history p,.education span,time{font-size:13px}
  footer{padding:40px 0 26px}.email{gap:10px}.email a{font-size:5.25vw}#copy{width:32px;height:32px}#copy svg{width:16px}
  .gallery>a img{height:53vw}.stats{gap:8px;font-size:12px}.stats strong{font-size:18px}
  article{padding:23px 5%}article .lead{font-size:16px}article p{font-size:15px}article h3{font-size:18px}
@@ -189,7 +216,6 @@ article .actions{margin-top:22px}
 .companyos{background:linear-gradient(120deg,#fff0df,#fff 52%,#e0fcf3);box-shadow:inset 0 0 0 1px #171c1b0c}
 .moyag-banner{width:100%;top:0;mask-image:linear-gradient(#000 75%,transparent)}
 .moyag-workspace{width:84%;left:8%;top:39%;border:1px solid #bcbfc44d;border-radius:1.6cqw;box-shadow:0 2cqw 6cqw #144a4026,0 0 2px #132e2329}
-.portrait img{width:min(68%,226px);height:auto;margin-top:28px;border-radius:15px}
 .showcase{margin-top:30px}
 .switcher,.out,.movie-caption{display:flex;align-items:center}
 .switcher{gap:7px;margin-bottom:16px}
@@ -219,11 +245,6 @@ article .actions{margin-top:22px}
 .deck-viewer .thumbs img{background:black}
 .download-deck{margin:12px 0 0 auto}
 .gallery .reading{margin:12px 0 0;padding:12px 16px;background:#e8f2ee;border-radius:9px;color:#214c41;font-size:15px}
-@media(max-width:900px){
- .portrait{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
- .portrait img{width:116px;margin:0}
- .portrait h2{margin-bottom:0}
-}
 @media(max-width:570px){
  .switcher button,.out{font-size:13px}
  .switcher button{padding:9px 11px}
@@ -233,7 +254,6 @@ article .actions{margin-top:22px}
  .thumbs button{min-width:62px}
  .finals{gap:4px}
  .movie-caption,.movie-caption time{font-size:12px}
- .portrait img{width:97px}
  .showcase{margin-top:22px}
 }
 @media(max-width:370px){

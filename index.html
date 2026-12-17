@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <meta name="theme-color" content="#fbfaf7">
   <link rel="icon" href="./assets/yj.svg">
-  <link rel="stylesheet" href="./style.css?v=20261218">
+  <link rel="stylesheet" href="./style.css?v=20261218-2">
   <script defer src="./portfolio.js?v=20261218"></script>
   <script defer src="./field.js"></script>
 </head>
@@ -77,13 +77,17 @@
         <a href="#relapcode"><time>2025.08 — 至今</time><div><h3>RELAPCODE</h3><p>核工程仿真智能体 · 创业项目产品负责人</p></div><svg><use href="#arrow"/></svg></a>
       </div>
     </section>
-    <section id="about" class="wrap section split">
-      <div class="portrait"><h2>关于我</h2><img src="./assets/junjie.webp" width="390" height="508" loading="lazy" alt="易俊杰"></div>
+    <section id="about" class="wrap section profile" aria-labelledby="profile-title">
+      <h2 id="profile-title">关于我</h2>
+      <img class="portrait" src="./assets/junjie.webp" width="390" height="508" loading="lazy" alt="易俊杰">
       <div class="about">
-        <p>我在清华大学攻读核科学与技术硕士学位，研究高温气冷堆的功率历史重构与衰变热计算。做仿真时，我常常要对着手册查一行输入、改一个参数，再等程序跑完。这也是我开始做 RELAPCODE 的原因。</p>
+        <p>我在清华大学攻读核科学与技术硕士学位，研究高温气冷堆的功率历史重构与衰变热计算。做仿真时，我常常要对着手册查一行输入、改一个参数，再等程序跑完。<span class="origin">这也是我开始做 RELAPCODE 的原因。</span></p>
         <p>做产品时，我会先和使用者一起走一遍流程，找到最费时间、最容易出错的环节。我也写代码做原型，和用户一起定验收标准，再用真实任务检验改动。</p>
-        <div class="education"><div><strong>清华大学</strong><span>核科学与技术 · 硕士在读</span><time>2024.09 — 至今</time></div><div><strong>华北电力大学（北京）</strong><span>核工程与核技术 · 学士</span><time>2020.09 — 2024.07</time></div></div>
       </div>
+      <ul class="education" aria-label="教育经历">
+        <li><strong>清华大学</strong><span>核科学与技术 · 硕士在读</span><time>2024.09 — 至今</time></li>
+        <li><strong>华北电力大学（北京）</strong><span>核工程与核技术 · 学士</span><time>2020.09 — 2024.07</time></li>
+      </ul>
     </section>
   </main>
   <footer id="contact">
