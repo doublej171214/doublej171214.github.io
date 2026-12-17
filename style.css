@@ -240,3 +240,25 @@ article .actions{margin-top:22px}
  .switcher button{font-size:12px;padding:8px}
  .out{font-size:12px}
 }
+.plan{display:grid;grid-template-columns:32% 1fr;gap:6%;align-items:center;padding:4%;border-radius:13px;background:#eaf0fa}
+.plan img{box-shadow:0 8px 22px #23365929}
+.plan h3{margin-top:0;margin-bottom:4px}
+.plan small,.plan-note{color:#565f6e;font-size:13px}
+.chapters{display:grid;grid-template-columns:1fr 1fr;column-gap:6%;margin:15px 0 23px}
+.chapters a{display:flex;align-items:center;justify-content:space-between;font-size:14px;border-bottom:1px solid #ced7e6;padding:9px 0}
+.chapters a:hover{color:#21589d}
+.chapters span{color:#636c7a;font:12px var(--mono)}
+.plan .pill{height:40px;font-size:14px;padding:0 16px}
+.plan-note{margin-top:10px}
+.switcher{flex-wrap:wrap}
+@media(max-width:670px){
+ .plan{grid-template-columns:28% 1fr;gap:0 6%;padding:18px}
+ .plan>div{display:contents}
+ .plan>a{grid-row:1/3}
+ .plan h3{align-self:end}
+ .plan small{align-self:start}
+ .chapters,.plan .actions{grid-column:1/-1}
+ .chapters a,.chapters span{font-size:12px}
+ .showcase:has(.plan) .switcher{display:grid;grid-template-columns:repeat(4,auto);gap:4px}
+ .showcase:has(.plan) .switcher button{font-size:clamp(11px,3vw,13px);padding:9px 3px}
+}

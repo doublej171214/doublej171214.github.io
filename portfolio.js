@@ -3,7 +3,7 @@ const icon = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 const cases = [
   {
     id:'relapcode', filter:'industry', title:'RELAPCODE · 核工程仿真智能体',
-    showcase:['产品演示','总决赛现场','路演 PPT'],
+    showcase:['产品演示','总决赛现场','路演 PPT','商业计划书'],
     role:'产品负责人', date:'2025.08 — 至今', type:'创业项目',
     summary:'让工程师用自然语言建模、排错和绘图，累计服务 4,000+ 名用户。项目入围中荟·全球 AI 造物大赛深圳线下总决赛。',
     cover:`<img class="relap-logo" src="./assets/relap-logo.png" alt=""><div class="window"><img src="./assets/editor.png" alt=""></div><div class="chart"><img src="./assets/plot.png" alt=""></div>`,
@@ -106,6 +106,8 @@ const slideTitles = ['RELAPCODE 路演展示','仿真需求与工程成本','智
 function buildShowcase(c){
   const demo=c.id==='companyos';
   const title=demo?'项目大脑与排班系统演示':'RELAPCODE 产品演示';
+  const plan='./assets/RELAPCODE-business-plan.pdf';
+  const chapters=[['执行摘要',5],['项目背景',10],['产品与服务',15],['市场分析',33],['市场推广',45],['公司战略',57],['财务分析',65],['风险分析',82]];
   const parent=$('.showcase');
   const photos=[['finals','中荟·全球 AI 造物大赛深圳线下总决赛现场'],['speaker','易俊杰在总决赛路演'],['stage','讲解 RELAPCODE 的工程应用']];
   parent.innerHTML=`
@@ -133,6 +135,20 @@ function buildShowcase(c){
     <div class="pane" hidden>
       <div class="deck-viewer"></div>
       <a href="./assets/RELAPCODE-roadshow.pptx" class="out download-deck" download>下载公开版 PPT · 12 页 ${icon('download')}</a>
+    </div>
+    <div class="pane" hidden>
+      <div class="plan">
+        <a href="${plan}" target="_blank" rel="noopener"><img loading="lazy" src="./assets/plan-cover.jpg" alt="阅读 RELAPCODE 商业计划书"></a>
+        <div>
+          <h3>RELAPCODE 商业计划书</h3>
+          <small>公开版 · PDF · 84 页</small>
+          <div class="chapters">
+            ${chapters.map(([name,page])=>`<a href="${plan}#page=${page}" target="_blank" rel="noopener">${name}<span>P.${page}</span></a>`).join('')}
+          </div>
+          <div class="actions"><a class="pill dark" href="${plan}" target="_blank" rel="noopener">在线阅读 ${icon('arrow')}</a><a class="out" download href="${plan}">下载 PDF ${icon('download')}</a></div>
+        </div>
+      </div>
+      <p class="plan-note">定价、收入及融资数字为参赛时的方案与预测。</p>
     </div>`}
   `;
   const buttons=parent.querySelectorAll('.switcher button');
