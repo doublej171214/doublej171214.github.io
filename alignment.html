@@ -198,7 +198,7 @@ html.fit::-webkit-scrollbar{display:none}
   var V1 = {cx: 390, cy: 230, rx: 120, ry: 90, v: 'v1'};
   var V2 = {cx: 490, cy: 262, rx: 125, ry: 95, v: 'v2'};
   var V3 = {cx: 556, cy: 281, rx: 104, ry: 92, v: 'v3'};
-  var P0 = [[115,150],[330,95],[560,140],[190,300],[290,505],[470,400],[720,190],[420,250]];
+  var P0 = [[178,150],[330,95],[560,140],[190,300],[290,451],[470,400],[720,190],[420,250]];
   var P1 = [[320,195],[380,170],[450,185],[300,245],[355,280],[430,285],[480,235],[395,230]];
   var P2 = [[520,215],[545,260],[450,185],[500,300],[560,305],[430,285],[480,235],[395,230]];
   var P3 = [[520,215],[545,260],[590,230],[500,300],[560,305],[600,320],[480,235],[520,340]];
@@ -652,8 +652,9 @@ html.fit::-webkit-scrollbar{display:none}
     cancelAnimationFrame(raf);
     if (!dur) { live = to; apply(live); done(); return; }
     var t0 = performance.now();
-    function tick(now) {
-      var k = Math.min(1, (now - t0) / dur);
+    function tick() {
+      // 嵌入页面的帧时间戳可能早于起点，始终使用同一个时钟。
+      var k = Math.max(0, Math.min(1, (performance.now() - t0) / dur));
       live = mix(from, to, ease(k));
       apply(live);
       if (k < 1) raf = requestAnimationFrame(tick); else done();

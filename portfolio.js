@@ -124,8 +124,8 @@ function buildShowcase(c){
       <div class="movie-caption"><span>${demo?'从排班系统的验收复盘，到逐条追踪需求变更':'从手册溯源、输入卡建模，到自动排错和数据提取'}</span><time>${demo?'05:29':'02:21'}</time></div>
     </div>
     ${demo?`<div class="pane mapping" hidden>
-      <div class="movie-caption"><span>26 步交互讲解 · 点击画面推进</span><a class="out" href="./alignment.html" target="_blank" rel="noopener">独立打开 ${icon('arrow')}</a></div>
-      <iframe title="意识点与 PRD 的意图对齐演示" src="./alignment.html" loading="lazy"></iframe>
+      <div class="movie-caption"><span>26 步交互讲解 · 点击画面推进</span><a class="out" href="./alignment.html?v=2" target="_blank" rel="noopener">独立打开 ${icon('arrow')}</a></div>
+      <iframe title="意识点与 PRD 的意图对齐演示" src="./alignment.html?v=2" loading="lazy"></iframe>
       <small>图中距离、覆盖率与迭代次数为模型示意。</small>
     </div>`:`<div class="pane" hidden>
       <div class="finals">
@@ -213,6 +213,14 @@ function buildGallery(gallery,items,withIndex=false){
   show(0);
 }
 
+function pmiFigure(name,caption,width,height){
+  const src='./assets/pmi-'+name+'.png';
+  return `<figure class="pmi-figure">
+    <a href="${src}" target="_blank" rel="noopener" title="打开大图"><img src="${src}" width="${width}" height="${height}" alt="${caption}"></a>
+    <figcaption>${caption}</figcaption>
+  </figure>`;
+}
+
 function display(c){
   if(!modal.open) source=document.activeElement;
   const n=cases.indexOf(c), next=cases[(n+1)%cases.length];
@@ -224,9 +232,22 @@ function display(c){
       ${c.logo?`<img class="case-logo" src="${c.logo}" alt="西清能源 · SYLTSING ENERGY TECH">`:''}
     </div>
     <p class="lead">${c.intro}</p>
+    ${c.id==='pmi'?pmiFigure('guide','PMi Copilot 使用指南 · 飞书文档',661,297):''}
     ${c.stats?`<div class="stats">${c.stats.map(([v,k])=>`<div><strong>${v}</strong>${k}</div>`).join('')}</div>`:''}
     ${c.showcase?'<div class="showcase"></div>':''}
-    ${c.sections.map(([h,p],i)=>`<h3>${h}</h3><p>${p}</p>${i===0&&c.id==='pmi'?'<div class="schedule"><label for="delay">排期示例 · 设计延期 <output>1</output> 天</label><input type="range" id="delay" min="0" max="5" value="1"><div class="bars"><span>设计</span><i></i><span>接口</span><i></i><span>联调</span><i></i></div><p aria-live="polite"></p></div>':''}${i===1&&c.media?'<div class="gallery evidence"></div>':''}`).join('')}
+    ${c.sections.map(([h,p],i)=>`
+      <h3>${h}</h3><p>${p}</p>
+      ${i===0&&c.id==='pmi'?`<div class="schedule">
+        <label for="delay">排期示例 · 设计延期 <output>1</output> 天</label>
+        <input type="range" id="delay" min="0" max="5" value="1">
+        <div class="bars"><span>设计</span><i></i><span>接口</span><i></i><span>联调</span><i></i></div>
+        <p aria-live="polite"></p>
+      </div>`:''}
+      ${i===1&&c.id==='pmi'?`<div class="pmi-pair">
+        ${pmiFigure('report','飞书任务风险日报（已脱敏）',309,375)}
+        ${pmiFigure('flow','PMi Copilot 工作流程图',317,375)}
+      </div>`:''}
+      ${i===1&&c.media?'<div class="gallery evidence"></div>':''}`).join('')}
     ${c.links?`<div class="actions">${c.links.map(([name,url])=>`<a class="pill" href="${url}" target="_blank" rel="noopener">${name}${icon('arrow')}</a>`).join('')}</div>`:''}
     <a class="next" href="#${next.id}"><small>下一个项目</small><span>${next.title} ${icon('arrow')}</span></a>`;
   if(c.id==='pmi'){
